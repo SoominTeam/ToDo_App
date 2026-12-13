@@ -23,6 +23,10 @@ export const errorHandler = (
     return res.status(400).json({ error: "INVALID_INPUT" });
   }
 
+  if (err.constructor.name === 'PrismaClientKnownRequestError' && (err as any).code === 'P2025') {
+    return res.status(404).json({ error: "TASK_NOT_FOUND" });
+  }
+
   console.error(err);
   return res.status(500).json({ error: "SERVER_ERROR" });
 };
