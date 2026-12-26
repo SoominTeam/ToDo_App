@@ -7,10 +7,17 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+}
+
 model Task {
   id          Int      @id @default(autoincrement())
   title       String
   description String?
   status      String   @default("TODO")
+  priority    Priority @default(MEDIUM)
   createdAt   DateTime @default(now())
 }
