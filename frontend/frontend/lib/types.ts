@@ -1,9 +1,26 @@
+export const TASK_PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
+
+export type TaskPriority = (typeof TASK_PRIORITIES)[number];
+
 export interface Task {
   id: number;
   title: string;
   description?: string;
   status: "TODO" | "DONE" | "EXPIRED";
+  priority: TaskPriority;
   createdAt: string;
+}
+
+export interface CreateTaskInput {
+  title: string;
+  description?: string;
+  priority?: TaskPriority;
+}
+
+export interface UpdateTaskInput {
+  title: string;
+  description?: string;
+  priority?: TaskPriority;
 }
 
 export const TASK_LIMITS = {

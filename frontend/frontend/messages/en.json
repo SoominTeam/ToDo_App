@@ -31,6 +31,12 @@
       "delete": "Delete",
       "actions": "Edit"
     },
+    "priority": {
+      "label": "Priority",
+      "LOW": "Low",
+      "MEDIUM": "Medium",
+      "HIGH": "High"
+    },
     "edit": {
       "heading": "Edit Task",
       "buttonTooltip": "Edit task",

@@ -31,6 +31,12 @@
       "delete": "حذف",
       "actions": "ویرایش"
     },
+    "priority": {
+      "label": "اولویت",
+      "LOW": "پایین",
+      "MEDIUM": "متوسط",
+      "HIGH": "بالا"
+    },
     "edit": {
       "heading": "ویرایش وظیفه",
       "buttonTooltip": "ویرایش وظیفه",
