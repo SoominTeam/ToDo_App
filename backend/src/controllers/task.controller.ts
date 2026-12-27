@@ -10,9 +10,9 @@ export const createTask = async (
   next: NextFunction,
 ) => {
   try {
-    const { title, description } = req.body;
+    const { title, description, priority } = req.body;
     const task = await prisma.task.create({
-      data: { title, description },
+      data: { title, description, priority },
     });
     res.status(201).json(task);
   } catch (error) {
@@ -70,7 +70,7 @@ export const updateTask = async (
 ) => {
   try {
     const { id } = req.params;
-    const { title, description } = req.body;
+    const { title, description, priority } = req.body;
     const taskId = Number(id);
 
     const existingTask = await prisma.task.findUnique({
@@ -81,14 +81,24 @@ export const updateTask = async (
       return next(new AppError(404, "TASK_NOT_FOUND"));
     }
 
-    // به‌روزرسانی عنوان، توضیحات و زمان ویرایش (createdAt = now)
+    const data: {
+      title: string;
+      description: string;
+      createdAt: Date;
+      priority?: "LOW" | "MEDIUM" | "HIGH";
+    } = {
+      title,
+      description,
+      createdAt: new Date(),
+    };
+
+    if (priority !== undefined) {
+      data.priority = priority;
+    }
+
     const updatedTask = await prisma.task.update({
       where: { id: taskId },
-      data: {
-        title,
-        description,
-        createdAt: new Date(),
-      },
+      data,
     });
 
     res.json(updatedTask);

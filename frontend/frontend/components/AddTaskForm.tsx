@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createTask } from "@/lib/api";
 import { TASK_LIMITS } from "@/lib/types";
+import type { TaskPriority } from "@/lib/types";
 
 export default function AddTaskForm() {
   const t = useTranslations();
@@ -12,21 +13,34 @@ export default function AddTaskForm() {
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [priority, setPriority] = useState<TaskPriority>("MEDIUM");
   const [error, setError] = useState("");
 
   const mutation = useMutation({
-    mutationFn: () => createTask(title.trim(), description.trim()),
+    mutationFn: () =>
+      createTask({
+        title: title.trim(),
+        description: description.trim(),
+        priority,
+      }),
+
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
 
       setTitle("");
       setDescription("");
+      setPriority("MEDIUM");
       setError("");
     },
+
     onError: (err: any) => {
-      const code = err?.response?.data?.error || err?.message || "SERVER_ERROR";
+      const code =
+        err?.response?.data?.error ||
+        err?.message ||
+        "SERVER_ERROR";
 
       const translatedMessage = t.raw(`errors.${code}`);
+
       const errorMessage =
         typeof translatedMessage === "string"
           ? translatedMessage
@@ -73,8 +87,10 @@ export default function AddTaskForm() {
             htmlFor="title"
             className="block text-sm font-medium text-text mb-2"
           >
-            {t("task.form.title")} <span className="text-error">*</span>
+            {t("task.form.title")}{" "}
+            <span className="text-error">*</span>
           </label>
+
           <input
             id="title"
             type="text"
@@ -95,6 +111,7 @@ export default function AddTaskForm() {
           >
             {t("task.form.description")}
           </label>
+
           <textarea
             id="description"
             value={description}
@@ -106,6 +123,29 @@ export default function AddTaskForm() {
             className="w-full px-4 py-2 bg-background border border-border rounded-lg text-text placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
             disabled={mutation.isPending}
           />
+        </div>
+
+        <div>
+          <label
+            htmlFor="priority"
+            className="block text-sm font-medium text-text mb-2"
+          >
+            {t("task.priority.label")}
+          </label>
+
+          <select
+            id="priority"
+            value={priority}
+            onChange={(e) =>
+              setPriority(e.target.value as TaskPriority)
+            }
+            disabled={mutation.isPending}
+            className="w-full px-4 py-2 bg-background border border-border rounded-lg text-text focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+          >
+            <option value="LOW">{t("task.priority.LOW")}</option>
+            <option value="MEDIUM">{t("task.priority.MEDIUM")}</option>
+            <option value="HIGH">{t("task.priority.HIGH")}</option>
+          </select>
         </div>
 
         {error && (
@@ -129,6 +169,7 @@ export default function AddTaskForm() {
               <line x1="12" y1="8" x2="12" y2="12" />
               <line x1="12" y1="16" x2="12.01" y2="16" />
             </svg>
+
             {error}
           </div>
         )}
@@ -160,6 +201,7 @@ export default function AddTaskForm() {
                   d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                 ></path>
               </svg>
+
               {t("task.form.submitting")}
             </>
           ) : (

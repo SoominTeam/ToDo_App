@@ -4,25 +4,34 @@ import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { updateTask } from "@/lib/api";
-import { TASK_LIMITS, Task } from "@/lib/types";
+import { TASK_LIMITS, type Task, type TaskPriority } from "@/lib/types";
 
 interface EditTaskModalProps {
   task: Task | null;
   onClose: () => void;
 }
 
-export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
+export default function EditTaskModal({
+  task,
+  onClose,
+}: EditTaskModalProps) {
   const t = useTranslations();
   const queryClient = useQueryClient();
 
   const [title, setTitle] = useState(task?.title || "");
-  const [description, setDescription] = useState(task?.description || "");
+  const [description, setDescription] = useState(
+    task?.description || "",
+  );
+  const [priority, setPriority] = useState<TaskPriority>(
+    task?.priority ?? "MEDIUM",
+  );
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (task) {
       setTitle(task.title);
       setDescription(task.description || "");
+      setPriority(task.priority ?? "MEDIUM");
       setError("");
     }
   }, [task]);
@@ -34,48 +43,73 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
         onClose();
       }
     };
+
     window.addEventListener("keydown", handleKeyDown);
+
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
   const mutation = useMutation({
     mutationFn: () => {
-      if (!task) throw new Error("No task");
+      if (!task) {
+        throw new Error("No task");
+      }
+
       return updateTask(task.id, {
         title: title.trim(),
         description: description.trim(),
+        priority,
       });
     },
+
     onSuccess: (updatedTask) => {
-      queryClient.setQueryData(["tasks"], (old: Task[] | undefined) => {
-        if (!old) return old;
-        const taskWithNewDate: Task = {
-          ...updatedTask,
-          createdAt: updatedTask.createdAt || new Date().toISOString(),
-        };
-        // Update in-place so the edited task keeps its row position and ID order
-        return old.map((t) =>
-          t.id === taskWithNewDate.id ? taskWithNewDate : t,
-        );
-      });
+      queryClient.setQueryData(
+        ["tasks"],
+        (old: Task[] | undefined) => {
+          if (!old) return old;
+
+          const taskWithNewDate: Task = {
+            ...updatedTask,
+            createdAt:
+              updatedTask.createdAt ||
+              new Date().toISOString(),
+          };
+
+          return old.map((currentTask) =>
+            currentTask.id === taskWithNewDate.id
+              ? taskWithNewDate
+              : currentTask,
+          );
+        },
+      );
+
       onClose();
     },
+
     onError: (err: unknown) => {
       const errorObj = err as {
         response?: { data?: { error?: string } };
         message?: string;
       };
+
       const code =
-        errorObj?.response?.data?.error || errorObj?.message || "SERVER_ERROR";
+        errorObj?.response?.data?.error ||
+        errorObj?.message ||
+        "SERVER_ERROR";
+
       const translatedMessage = t.raw(`errors.${code}`);
+
       const errorMessage =
         typeof translatedMessage === "string"
           ? translatedMessage
           : t("errors.UNKNOWN");
+
       setError(errorMessage);
 
       if (code === "TASK_NOT_FOUND") {
-        queryClient.invalidateQueries({ queryKey: ["tasks"] });
+        queryClient.invalidateQueries({
+          queryKey: ["tasks"],
+        });
       }
     },
   });
@@ -135,6 +169,7 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
             >
               <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z" />
             </svg>
+
             {t("task.edit.heading")}
           </h3>
 
@@ -169,12 +204,15 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
                 htmlFor="edit-title"
                 className="block text-sm font-medium text-text"
               >
-                {t("task.form.title")} <span className="text-error">*</span>
+                {t("task.form.title")}{" "}
+                <span className="text-error">*</span>
               </label>
+
               <span className="text-xs text-text-muted">
                 {title.length}/{TASK_LIMITS.TITLE_MAX}
               </span>
             </div>
+
             <input
               id="edit-title"
               type="text"
@@ -197,10 +235,12 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
               >
                 {t("task.form.description")}
               </label>
+
               <span className="text-xs text-text-muted">
                 {description.length}/{TASK_LIMITS.DESCRIPTION_MAX}
               </span>
             </div>
+
             <textarea
               id="edit-description"
               value={description}
@@ -212,6 +252,37 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
               className="w-full px-4 py-2 bg-background border border-border rounded-lg text-text placeholder:text-text-muted focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors resize-none"
               disabled={mutation.isPending}
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="edit-priority"
+              className="block text-sm font-medium text-text mb-2"
+            >
+              {t("task.priority.label")}
+            </label>
+
+            <select
+              id="edit-priority"
+              value={priority}
+              onChange={(e) =>
+                setPriority(e.target.value as TaskPriority)
+              }
+              disabled={mutation.isPending}
+              className="w-full px-4 py-2 bg-background border border-border rounded-lg text-text focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors"
+            >
+              <option value="LOW">
+                {t("task.priority.LOW")}
+              </option>
+
+              <option value="MEDIUM">
+                {t("task.priority.MEDIUM")}
+              </option>
+
+              <option value="HIGH">
+                {t("task.priority.HIGH")}
+              </option>
+            </select>
           </div>
 
           {error && (
@@ -235,6 +306,7 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
                 <line x1="12" y1="8" x2="12" y2="12" />
                 <line x1="12" y1="16" x2="12.01" y2="16" />
               </svg>
+
               <span>{error}</span>
             </div>
           )}
@@ -249,6 +321,7 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
             >
               {t("task.edit.cancel")}
             </button>
+
             <button
               type="submit"
               disabled={mutation.isPending}
@@ -270,12 +343,14 @@ export default function EditTaskModal({ task, onClose }: EditTaskModalProps) {
                       stroke="currentColor"
                       strokeWidth="4"
                     ></circle>
+
                     <path
                       className="opacity-75"
                       fill="currentColor"
                       d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                     ></path>
                   </svg>
+
                   <span>{t("task.edit.saving")}</span>
                 </>
               ) : (

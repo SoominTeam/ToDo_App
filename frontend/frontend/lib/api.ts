@@ -1,30 +1,43 @@
-import { Task } from "./types";
+import type {
+  Task,
+  CreateTaskInput,
+  UpdateTaskInput,
+} from "./types";
 
-// آدرس بک‌اند از متغیر محیطی خوانده می‌شود (فایل .env.local در پوشه‌ی فرانت‌اند)
+// آدرس بک‌اند از متغیر محیطی خوانده می‌شود.
 const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000"
 ).replace(/\/+$/, "");
+
 const API_BASE_URL = `${API_URL}/api/tasks`;
 
 export async function getTasks(): Promise<Task[]> {
   const res = await fetch(API_BASE_URL);
-  if (!res.ok) throw new Error("SERVER_ERROR");
+
+  if (!res.ok) {
+    throw new Error("SERVER_ERROR");
+  }
+
   return res.json();
 }
 
 export async function createTask(
-  title: string,
-  description?: string,
+  data: CreateTaskInput,
 ): Promise<Task> {
   const res = await fetch(API_BASE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, description }),
+    body: JSON.stringify({
+      ...data,
+      priority: data.priority ?? "MEDIUM",
+    }),
   });
+
   if (!res.ok) {
     const errorData = await res.json();
     throw { response: { data: errorData } };
   }
+
   return res.json();
 }
 
@@ -42,13 +55,13 @@ export async function updateTaskStatus(
     const errorData = await res.json();
     throw { response: { data: errorData } };
   }
+
   return res.json();
 }
 
-
 export async function updateTask(
   taskId: number,
-  data: { title: string; description?: string },
+  data: UpdateTaskInput,
 ): Promise<Task> {
   const res = await fetch(`${API_BASE_URL}/${taskId}`, {
     method: "PUT",
@@ -60,9 +73,9 @@ export async function updateTask(
     const errorData = await res.json();
     throw { response: { data: errorData } };
   }
+
   return res.json();
 }
-
 
 export async function deleteTask(taskId: number): Promise<void> {
   const res = await fetch(`${API_BASE_URL}/${taskId}`, {
@@ -70,7 +83,10 @@ export async function deleteTask(taskId: number): Promise<void> {
   });
 
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ error: "SERVER_ERROR" }));
+    const errorData = await res.json().catch(() => ({
+      error: "SERVER_ERROR",
+    }));
+
     throw { response: { data: errorData } };
   }
 }

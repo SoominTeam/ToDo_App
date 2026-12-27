@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const TASK_STATUSES = ["TODO", "DONE", "EXPIRED"] as const;
+export const TASK_PRIORITIES = ["LOW", "MEDIUM", "HIGH"] as const;
 
 export const createTaskSchema = z.object({
   title: z
@@ -12,6 +13,10 @@ export const createTaskSchema = z.object({
     .min(1, "TITLE_REQUIRED")
     .max(100, "TITLE_TOO_LONG"),
   description: z.string().max(500, "INVALID_INPUT").optional().default(""),
+  priority: z
+    .enum(TASK_PRIORITIES, { error: "INVALID_INPUT" })
+    .optional()
+    .default("MEDIUM"),
 });
 
 export const updateTaskSchema = z.object({
@@ -24,6 +29,7 @@ export const updateTaskSchema = z.object({
     .min(1, "TITLE_REQUIRED")
     .max(100, "TITLE_TOO_LONG"),
   description: z.string().max(500, "INVALID_INPUT").optional().default(""),
+  priority: z.enum(TASK_PRIORITIES, { error: "INVALID_INPUT" }).optional(),
 });
 
 export const taskIdParamsSchema = z.object({
