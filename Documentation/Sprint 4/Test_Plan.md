@@ -54,7 +54,7 @@
 | ORM | Prisma |
 | Frontend | Next.js |
 | زبان برنامه‌نویسی | TypeScript |
-| ابزار آزمون Backend | Jest و Supertest |
+| ابزار آزمون Backend | Vitest و Supertest |
 | محیط پایگاه داده آزمون | Docker |
 | پایگاه داده آزمون API | `todo_test` |
 | پایگاه داده آزمون Migration | `todo_migration_test` |
@@ -67,7 +67,7 @@
 
 ### ۵.۱. آزمون‌های واحد و یکپارچه Backend
 
-با استفاده از Jest و Supertest، درخواست‌های API و رفتار سیستم در ارتباط با قابلیت اولویت بررسی شده‌اند.
+با استفاده از Vitest و Supertest، درخواست‌های API و رفتار سیستم در ارتباط با قابلیت اولویت بررسی شده‌اند.
 
 ### ۵.۲. آزمون دستی رابط کاربری
 
